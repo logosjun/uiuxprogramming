@@ -59,6 +59,7 @@ function readPlans() {
 
 let plans = readPlans();
 let currentStep = 1;
+let isSubmitting = false;
 
 function savePlans() {
   try {
@@ -237,6 +238,7 @@ draftDiscard.addEventListener("click", () => {
   nicknameCount.textContent = "0 / 10자";
   showStep(1);
   draftStatus.textContent = "처음부터 입력할 수 있어요.";
+  titleInput.focus();
 });
 
 function qnaText(plan) {
@@ -327,10 +329,16 @@ function saveCurrentPlan() {
     return false;
   }
   clearDraft();
-  renderPlans();
-  archiveStatus.textContent = `'${plan.title}' 계획을 저장했습니다.`
-  completeMessage.textContent = `'${plan.title}' 계획을 내 계획에서 다시 열어볼 수 있습니다.`;
-  return true;
+  currentFilter = "active";
+  filterButtons.forEach((button) => {
+    const selected = button.dataset.filter === "active";
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+    renderPlans();
+    archiveStatus.textContent = `'${plan.title}' 계획을 저장했습니다.`
+    completeMessage.textContent = `'${plan.title}' 계획을 내 계획에서 다시 열어볼 수 있습니다.`;
+    return true;
 }
 
 
@@ -351,7 +359,17 @@ document.querySelector('#save-plan').addEventListener('click', () => {
   };
   plans.unshift(plan);
   const persisted = savePlans();
+  
+  // 저장 후 「저장됨」 필터로 자동 전환
+  currentFilter = 'active';
+  filterButtons.forEach((button) => {
+    const selected = button.dataset.filter === 'active';
+    button.classList.toggle('is-active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+
   renderPlans();
+  clearDraft();
   archiveStatus.textContent = persisted
     ? `‘${plan.title}’ 계획을 저장했습니다. 아래 목록에서 다시 열 수 있습니다.`
     : '계획을 현재 화면에 저장했습니다. 브라우저 저장 공간을 사용할 수 없어 새로고침하면 사라질 수 있습니다.';
@@ -369,7 +387,7 @@ document.querySelector("#restart-button").addEventListener("click", () => {
     titleInput.removeAttribute("aria-invalid");
     titleField.classList.remove("is-valid", "has-error");
     updateTitleExperience();
-    setSubmitState("idle", "");
+    // setSubmitState("idle", "");
   showStep(1);
   titleInput.focus();
 });
